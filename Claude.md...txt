@@ -1,0 +1,352 @@
+
+GUIDE DE DÉMARRAGE
+Claude Code
+Chatbot Voyage IA
+Voiceflow  ?  Make.com  ?  Google Docs
+Premier prompt · Premières étapes · Validation E2E
+
+??  Comment utiliser ce guide
+1. Lisez les prérequis (Section 1) et préparez vos informations.
+2. Placez CLAUDE.md à la racine de votre dossier projet.
+3. Copiez-collez le premier prompt (Section 3) dans Claude Code.
+4. Suivez la validation étape par étape (Section 4).
+5. Utilisez les prompts des sessions 2 et 3 pour la suite.
+
+
+??  1. Avant d'ouvrir Claude Code — Prérequis
+
+Préparez ces éléments avant de lancer Claude Code. Vous en aurez besoin dans les premières minutes de la session de configuration.
+
+1.1 — Informations à collecter
+??  Préparez ces 5 informations maintenant
+? URL du Webhook Make.com — générée quand vous créez le Custom webhook dans Make.com
+? Secret Token — un mot de passe que vous inventez pour sécuriser le webhook (ex: chatbot_voyage_2026)
+? Google Doc ID — dans l'URL de votre Google Doc : docs.google.com/document/d/[ID]/edit
+? Liste des destinations à intégrer dans la logique Voiceflow (Q5 du PRD)
+? Réponses aux Open Questions du PRD — notamment Q1 (un doc ou plusieurs ?) et Q2 (collecter email/nom ?)
+1.2 — Installer Claude Code
+# Vérifier Node.js (v18+ requis)
+node --version
+
+# Installer Claude Code globalement
+npm install -g @anthropic-ai/claude-code
+
+# Vérifier l'installation
+claude --version
+
+# Créer le dossier du projet et lancer Claude Code
+mkdir chatbot-voyage
+cd chatbot-voyage
+claude
+??  Étape critique avant d'écrire le premier prompt
+Copiez le fichier CLAUDE.md (livré avec ce guide) dans le dossier chatbot-voyage/
+Claude Code le lit automatiquement au démarrage et comprend tout le contexte du projet.
+Sans ce fichier, vous devrez réexpliquer le projet à chaque session.
+
+
+??  2. Configuration Initiale — Les 3 Premières Actions
+
+Dès que Claude Code est ouvert dans votre dossier projet, réalisez ces 3 actions avant d'envoyer le premier prompt.
+
+01Vérifier que CLAUDE.md est bien à la racine
+# Dans le terminal, vérifier la présence du fichier
+ls CLAUDE.md
+
+# Résultat attendu :
+CLAUDE.md
+
+# Si absent : copiez le fichier maintenant avant de continuer
+02Créer le fichier .env avec vos vraies valeurs
+Créez un fichier nommé exactement .env dans le dossier chatbot-voyage/ avec ce contenu :
+
+# Contenu du fichier .env à créer :
+
+MAKE_WEBHOOK_URL=https://hook.eu1.make.com/votre_url_ici
+WEBHOOK_SECRET_TOKEN=chatbot_voyage_2026
+GOOGLE_DOC_ID=votre_google_doc_id_ici
+TEST_EMAIL_ALERT=votre@email.com
+??  Sécurité absolue
+Le fichier .env ne doit jamais être partagé ni commité sur Git.
+Claude Code va créer le .gitignore — vérifiez que .env y est bien listé.
+Le WEBHOOK_SECRET_TOKEN est un mot de passe libre que vous choisissez.
+03Répondre aux Open Questions du PRD avant de coder
+QuestionSujetVotre réponseQ1Un Google Doc unique (toutes les entrées) ou un doc par utilisateur ?À remplirQ2Collecter le nom ou l'email du voyageur dans la conversation ?À remplirQ3Secret token webhook déjà défini ?À remplirQ4Que faire si l'utilisateur abandonne la conversation ?À remplirQ5Liste complète des destinations à intégrer (Voiceflow) ?À remplir
+
+
+??  3. Le Premier Prompt — Copier-Coller dans Claude Code
+
+??  Mode d'emploi
+? Copiez l'intégralité du bloc violet ci-dessous.
+? Remplacez les 3 valeurs entre [crochets] par vos vraies informations.
+? Collez dans Claude Code et appuyez sur Entrée.
+? Attendez que Claude Code termine les 7 tâches avant d'intervenir (? 5 min).
+Le Prompt Complet
+
+CONTEXTE DU PROJET
+ 
+Je construis un chatbot de planification de voyage appelé 'Chatbot Voyage IA'.
+Stack : Voiceflow (chatbot) ? Make.com (webhook) ? Google Docs (stockage).
+ 
+Le fichier CLAUDE.md à la racine de ce projet décrit l'architecture complète,
+le design du flow Voiceflow, la structure du payload JSON (7 champs),
+la configuration Make.com, et toutes les règles du projet.
+Lis-le en premier avant de faire quoi que ce soit.
+ 
+MES INFORMATIONS DE CONFIGURATION
+ 
+// Remplace ces 3 valeurs par tes vraies informations :
+- Google Doc ID : [COLLER_TON_GOOGLE_DOC_ID]
+- Webhook URL Make.com : [COLLER_TON_URL_WEBHOOK]
+- Secret Token : [COLLER_TON_SECRET_TOKEN]
+ 
+CE QUE TU DOIS FAIRE MAINTENANT
+ 
+Réalise ces 7 tâches dans l'ordre exact. Confirme chaque tâche avant de passer
+à la suivante.
+ 
+TÂCHE 1 — Structure du projet
+Crée la structure complète de dossiers définie dans CLAUDE.md.
+Crée .gitignore (exclure .env, node_modules, .DS_Store).
+Crée .env.example avec les 4 variables sans valeurs réelles.
+Initialise package.json avec les dépendances : axios, dotenv.
+ 
+TÂCHE 2 — Script de validation du payload
+Crée scripts/validate-payload.js qui :
+- Charge un exemple de payload depuis payload/payload-examples.json
+- Vérifie que les 7 champs obligatoires sont présents et bien typés
+- Vérifie que 'statut' est bien 'solo', 'couple' ou 'famille'
+- Vérifie que 'intervalle_prix' est bien 'serré', 'confort' ou 'luxe'
+- Affiche un rapport de validation clair (? champ OK / ? champ manquant)
+ 
+TÂCHE 3 — Exemples de payloads de test
+Crée payload/payload-schema.json avec le schéma JSON complet des 7 champs.
+Crée payload/payload-examples.json avec 5 payloads couvrant :
+  - famille + luxe + budget 8000 + destination Maldives
+  - couple + confort + budget 3000 + destination Portugal
+  - solo + serré + budget 800 + destination Maroc
+  - famille + confort + budget 4000 + destination Grèce
+  - solo + luxe + budget 6000 + destination Japon
+ 
+TÂCHE 4 — Script de test du webhook
+Crée scripts/test-webhook.js qui :
+- Charge les variables depuis .env (MAKE_WEBHOOK_URL, WEBHOOK_SECRET_TOKEN)
+- Vérifie que les 2 variables sont présentes au démarrage
+- Prend le 1er payload de payload-examples.json
+- Envoie un POST HTTP avec le header X-Secret-Token
+- Affiche la réponse Make.com (200 = succès, autre = erreur détaillée)
+- Gère les timeouts et les erreurs réseau avec messages clairs
+ 
+TÂCHE 5 — Script de checklist E2E
+Crée scripts/test-e2e-checklist.js qui affiche dans le terminal :
+- La liste des 5 tests E2E à réaliser manuellement (profils du CLAUDE.md)
+- Pour chaque test : statut voyageur, budget, intervalle, résultat attendu
+- Une checklist interactive où cocher les tests validés
+- Un résumé final (X/5 tests passés)
+ 
+TÂCHE 6 — Documentation Voiceflow
+Crée voiceflow/flow-design.md : description détaillée de chaque bloc du flow
+(Message, Choice, Capture, Condition, Card, API Request, Confirmation).
+Crée voiceflow/questions-script.md : le script exact mot pour mot de chaque
+message et question que le bot pose à l'utilisateur.
+Crée voiceflow/suggestions-logic.md : la matrice complète des suggestions
+par combinaison (statut × intervalle_prix) avec les destinations associées.
+ 
+TÂCHE 7 — Documentation Make.com et Google Docs
+Crée make-scenarios/data-structure-schema.json avec la Data Structure
+Make.com (les 7 champs typés) prête à être importée.
+Crée google-docs/template-format.md avec le template exact du paragraphe
+inséré dans Google Docs (variables Make.com mappées).
+Crée docs/setup-make.md : guide pas à pas pour configurer les 2 modules
+Make.com (webhook + Google Docs) avec toutes les options à saisir.
+ 
+QUAND TU AS TERMINÉ LES 7 TÂCHES
+ 
+Donne-moi :
+1. La liste de tous les fichiers créés
+2. Les commandes exactes pour tester (dans l'ordre)
+3. Les 3 points de vigilance les plus importants pour la suite
+??  Temps estimé
+Claude Code va créer environ 18 fichiers. Comptez 5 à 8 minutes.
+Ne fermez pas la session pendant l'exécution.
+Claude Code peut vous demander des précisions — répondez directement.
+
+
+?  4. Après le Premier Prompt — Validation
+
+4.1 — Tester dans cet ordre strict
+
+T1Remplir le .env avec vos vraies valeurs
+Ouvrez .env.example, copiez son contenu dans .env et remplissez les 4 variables avec vos informations réelles (URL webhook Make.com, secret token, Google Doc ID).
+
+T2Valider le schéma des payloads
+npm install
+node scripts/validate-payload.js
+
+# Résultat attendu :
+? statut       : 'famille' — OK
+? destination_choisie : 'Maldives' — OK
+? destinations_suggerees : array[3] — OK
+? budget       : '8000' — OK
+? intervalle_prix : 'luxe' — OK
+? date_conversation : ISO 8601 — OK
+? session_id   : 'vf_test_001' — OK
+? Payload valide (7/7 champs OK)
+T3Tester le webhook Make.com
+??  Prérequis pour ce test
+Le scénario Make.com doit être créé et activé (interrupteur ON) avant ce test.
+Si Make.com n'est pas encore configuré, passez à la Session 2 d'abord.
+node scripts/test-webhook.js
+
+# Résultat attendu :
+?? Envoi du payload vers Make.com...
+? Réponse Make.com : 200 OK
+?? Vérifiez Google Docs — nouvelle entrée doit apparaître
+T4Vérifier Google Docs manuellement
+Ouvrez votre Google Doc et vérifiez qu'une nouvelle entrée est apparue avec le format exact défini dans CLAUDE.md :
+
+=== NOUVELLE CONVERSATION — 2026-05-09T14:32:00Z ===
+Statut voyageur    : famille
+Destination choisie: Maldives
+Suggestions faites : Maldives, Thaïlande, Bali
+Budget total       : 8000 EUR
+Intervalle de prix : luxe
+Session ID         : vf_test_001
+---------------------------------------------------
+4.2 — Tableau de résolution des problèmes courants
+
+ProblèmeSolutionMake.com reçoit 401Vérifiez le header X-Secret-Token — doit correspondre exactement au token configuré dans Make.comGoogle Docs non mis à jourVérifiez que le scénario Make.com est en mode ON (interrupteur vert) et que le compte Google est bien connectéChamp manquant dans Google DocsVérifiez le mapping des variables Make.com — chaque {{variable}} doit correspondre à un champ de la Data StructureErreur 'Cannot find module'Lancez npm install depuis la racine du projet puis relancez le scriptWebhook timeout (> 30s)Vérifiez que l'URL webhook est correcte et que Make.com est activédestinations_suggerees videVérifiez le type 'Array > Text' dans la Data Structure Make.com (pas 'Text' seul)
+
+
+?  5. Sessions Claude Code Suivantes
+
+Une fois la Session 1 validée (scripts locaux OK), utilisez ces prompts pour les sessions suivantes.
+
+Session 2 — Configuration Make.com (1 jour)
+
+SESSION 2 — Make.com : Scénario Complet
+ 
+Les scripts validate-payload.js et test-webhook.js sont prêts.
+Je vais maintenant configurer le scénario Make.com.
+ 
+Génère-moi un guide étape par étape pour :
+ 
+? Créer le Custom Webhook dans Make.com
+   - Nom du webhook, option de validation, comment récupérer l'URL
+   - Comment configurer la Data Structure avec les 7 champs du payload
+   - Comment activer la vérification du secret token (header X-Secret-Token)
+ 
+? Connecter Google Docs dans Make.com
+   - Comment ajouter le module 'Append a paragraph to a document'
+   - Comment trouver et sélectionner le bon Google Doc par son ID
+   - Le mapping exact : quelle variable Make.com ? quelle partie du paragraphe
+ 
+? Tester le scénario Make.com
+   - Comment envoyer un payload de test depuis l'interface Make.com
+   - Comment lire les logs d'exécution
+   - Les 3 vérifications à faire dans Google Docs après chaque test
+ 
+Utilise les fichiers make-scenarios/data-structure-schema.json et
+google-docs/template-format.md déjà créés en Session 1.
+Session 3 — Flow Voiceflow Complet (3 jours)
+
+SESSION 3 — Voiceflow : Flow Conversationnel
+ 
+Make.com est configuré et testé avec un payload manuel.
+Je vais maintenant construire le flow Voiceflow.
+ 
+En t'appuyant sur voiceflow/flow-design.md et voiceflow/questions-script.md
+déjà créés, génère pour moi :
+ 
+? La liste ordonnée de tous les blocs à créer dans Voiceflow
+   avec le type exact de chaque bloc (Speak, Choice, Capture, Set Variable,
+   Condition, Card, API Request) et leur configuration précise
+ 
+? La logique de conditions complète pour les suggestions
+   (matrice depuis voiceflow/suggestions-logic.md)
+   sous forme de pseudo-code que je peux traduire en blocs Condition Voiceflow
+ 
+? La configuration exacte du bloc API Request final :
+   - Method POST, URL, Headers (Content-Type + X-Secret-Token)
+   - Body JSON avec les 7 variables Voiceflow mappées
+   - Ce que faire si l'API retourne une erreur (message utilisateur)
+ 
+? Les 5 cas de test E2E à réaliser dans le Preview Voiceflow
+   (utilise la checklist de scripts/test-e2e-checklist.js)
+Session 4 — Tests E2E & Mise en Production (1.5 jour)
+
+SESSION 4 — Tests E2E et Mise en Production
+ 
+Le flow Voiceflow est complet et Make.com est configuré.
+Je dois maintenant valider les 5 conversations E2E et passer en production.
+ 
+Aide-moi à :
+ 
+? Préparer les 5 scénarios de test E2E
+   (profils définis dans CLAUDE.md section 'Tests E2E manuels')
+   avec pour chaque test : les réponses exactes à saisir dans le chatbot
+ 
+? Vérifier les Acceptance Criteria du PRD :
+   - Conversation complète < 3 minutes
+   - Données dans Google Docs < 5 secondes après fin de conversation
+   - Les 7 champs sont correctement écrits
+   - 0 intervention manuelle de bout en bout
+ 
+? Checklist de mise en production :
+   - Publier le chatbot Voiceflow (Share > Publish)
+   - Activer Make.com en mode ON permanent
+   - Partager Google Docs en lecture à l'équipe
+   - Vérifier la sécurité du webhook (HTTPS + token)
+
+
+??  6. Check-list Complète du Projet
+
+Phase 1 — Voiceflow Flow (3 jours)
+• [ ]  Projet Voiceflow créé
+• [ ]  Bloc d'accueil configuré
+• [ ]  Question statut (Choice : solo / couple / famille)
+• [ ]  Question budget (Capture text/number)
+• [ ]  Question intervalle de prix (Choice : serré / confort / luxe)
+• [ ]  Logique de suggestions (blocs Condition + destinations)
+• [ ]  Confirmation destination choisie (Choice)
+• [ ]  Récapitulatif avant envoi (Speak block)
+• [ ]  Bloc API Request configuré (POST + 7 champs + secret token)
+• [ ]  Message de confirmation après envoi
+• [ ]  Gestion des réponses non comprises
+• [ ]  Test du flow en Preview Voiceflow — 3 profils différents
+
+Phase 2 — Make.com Scénario (1 jour)
+• [ ]  Webhook Custom créé dans Make.com
+• [ ]  Data Structure définie (7 champs typés)
+• [ ]  Compte Google connecté dans Make.com (OAuth2)
+• [ ]  Google Doc cible sélectionné par son ID
+• [ ]  Mapping des 7 variables dans le paragraphe
+• [ ]  Test avec payload manuel depuis Make.com — entrée visible dans Google Docs
+• [ ]  Secret token configuré et vérifié
+
+Phase 3 — Google Docs (0.5 jour)
+• [ ]  Google Doc créé avec en-tête de présentation
+• [ ]  Test d'insertion automatique validé
+• [ ]  Document partagé avec l'équipe (lecture)
+
+Phase 4 — Tests E2E (1 jour)
+• [ ]  Test 1 : famille + luxe + 8000€ ? Maldives dans Google Docs
+• [ ]  Test 2 : couple + confort + 3000€ ? Portugal dans Google Docs
+• [ ]  Test 3 : solo + serré + 800€ ? Maroc dans Google Docs
+• [ ]  Test 4 : abandon en cours ? aucune entrée Google Docs
+• [ ]  Test 5 : 2ème conversation ? nouvelle entrée distincte dans Google Docs
+• [ ]  Délai < 5 secondes validé sur chaque test
+
+Phase 5 — Production (0.5 jour)
+• [ ]  Chatbot Voiceflow publié
+• [ ]  Scénario Make.com activé en mode ON
+• [ ]  Google Docs partagé en lecture à l'équipe
+• [ ]  Webhook sécurisé HTTPS + token — vérifié
+• [ ]  5 Acceptance Criteria du PRD validés
+
+
+
+Guide Claude Code — Chatbot Voyage IA — Version 1.0 — Mai 2026
+Guide de Démarrage — Claude Code  |  Chatbot Voyage IA	Voiceflow · Make.com · Google Docs
+
+Guide Claude Code — Chatbot Voyage  |  Page 1 / 2
+
